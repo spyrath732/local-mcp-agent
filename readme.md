@@ -42,7 +42,34 @@ $env:DATABRICKS_HOST = "https://<your-workspace>.cloud.databricks.com"
 $env:DATABRICKS_TOKEN = "<your-pat>"
 $env:GENIE_SPACE_ID = "<your-genie-space-id>"
 ```
+### D. Databricks Unity Catalog Tables creation
+CREATE SCHEMA IF NOT EXISTS workspace.ai_poc;
 
+CREATE OR REPLACE TABLE workspace.ai_poc.dim_customers (
+  customer_id STRING NOT NULL COMMENT 'Primary customer identifier',
+  segment STRING COMMENT 'Customer segment (e.g., Enterprise, SMB, Retail)',
+  country STRING COMMENT 'Customer country or market'
+) COMMENT 'Governed customer dimension';
+
+INSERT INTO workspace.ai_poc.dim_customers VALUES
+  ('C001', 'Enterprise', 'DE'),
+  ('C002', 'SMB', 'GR'),
+  ('C003', 'Retail', 'IT');
+
+CREATE OR REPLACE TABLE workspace.ai_poc.daily_sales (
+  order_date DATE COMMENT 'Order or settlement date',
+  customer_id STRING COMMENT 'Foreign key to dim_customers.customer_id',
+  region STRING COMMENT 'Commercial region (EU, NA, APAC)',
+  channel STRING COMMENT 'Sales channel (Online, Retail)',
+  revenue_eur DOUBLE COMMENT 'Net revenue in EUR',
+  orders INT COMMENT 'Number of orders'
+) COMMENT 'Governed daily sales summary';
+
+INSERT INTO workspace.ai_poc.daily_sales VALUES
+  ('2026-10-01', 'C001', 'EU', 'Online', 12400.50, 145),
+  ('2026-10-01', 'C002', 'EU', 'Retail', 8300.00, 92),
+  ('2026-10-02', 'C001', 'NA', 'Online', 19150.75, 210),
+  ('2026-10-02', 'C003', 'APAC', 'Online', 6420.00, 78);
 ---
 
 ## 🗄️ 2. Database Initialization (`setup_db.py`)
